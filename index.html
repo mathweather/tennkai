@@ -104,6 +104,9 @@
   .type-group .opts button{flex:1 1 auto;min-width:120px;font-size:clamp(16px,1.7vw,22px)}
   .type-empty{color:var(--dim);font-size:clamp(14px,1.5vw,18px)}
   .estimate{text-align:center;font-size:clamp(15px,1.6vw,21px);color:var(--dim)}
+  .opts.time button{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}
+  .tline{white-space:nowrap}
+  .tlv{font-size:.72em;opacity:.75;margin-right:.25em}
   .warn{color:var(--pink)}
   .start-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
 
@@ -137,10 +140,26 @@
   .controls > button{flex:1 1 auto}
 
   /* おわりの画面 */
-  .end{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;text-align:center}
-  .end h2{font-size:clamp(56px,10vw,140px);color:var(--yellow);text-shadow:0 0 14px rgba(255,228,94,.8),0 0 36px rgba(255,228,94,.4)}
-  .end p{font-size:clamp(22px,3vw,40px)}
+  .end{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;margin-top:8px}
+  .end-head{display:flex;align-items:baseline;justify-content:center;gap:.6em;flex-wrap:wrap;text-align:center}
+  .end h2{font-size:clamp(34px,5vw,64px);color:var(--yellow);text-shadow:0 0 14px rgba(255,228,94,.8),0 0 36px rgba(255,228,94,.4)}
+  .end p{font-size:clamp(18px,2.2vw,30px)}
   .end .btn-home2{min-height:64px;padding:10px 30px}
+  .list-hint{text-align:center;color:var(--dim);font-size:clamp(13px,1.4vw,18px)}
+
+  /* 問題の一覧 */
+  .list-wrap{flex:1;min-height:0;overflow:hidden}
+  .list-grid{display:grid;gap:6px;height:100%;font-size:24px}
+  .list-grid .list-item{
+    display:flex;align-items:center;gap:.3em;
+    min-height:0;min-width:0;padding:0 .45em;
+    border-radius:10px;border-width:2px;
+    font-size:inherit;line-height:1.3;
+    white-space:nowrap;overflow:hidden;text-align:left;color:var(--ink);
+  }
+  .list-item .no{color:var(--dim);font-size:.7em;min-width:2em;text-align:right}
+  .list-item .eq{color:var(--dim);margin:0 .15em}
+  .list-item .ans{color:var(--yellow)}
 
   /* このアプリについて（最初の画面だけ） */
   .about-app{width:100%;max-width:640px;margin:16px auto 0;text-align:left;color:inherit;
@@ -177,9 +196,13 @@
     .stage{gap:8px;margin:8px 0}
     .panel-label{top:4px;left:10px;font-size:12px}
     .controls button{min-height:46px;font-size:15px;padding:4px 6px;white-space:nowrap}
-    .end{gap:16px}
-    .end .start-row{width:100%}
-    .end .start-row button{flex:1 1 100%;padding:8px 10px;white-space:nowrap}
+    .end{gap:8px}
+    .end .start-row{width:100%;flex-wrap:nowrap;gap:8px}
+    .end .start-row button{flex:1 1 0;min-height:52px;padding:6px 8px;font-size:18px;white-space:nowrap;width:auto}
+    .list-wrap{overflow:auto}
+    .list-grid{height:auto;grid-template-columns:1fr !important;grid-template-rows:none !important;grid-auto-rows:auto;font-size:20px !important}
+    .list-grid .list-item{min-height:52px;padding:6px .5em;flex-wrap:wrap;white-space:normal;row-gap:0}
+    .list-item .pq,.list-item .ans{white-space:nowrap}
   }
   /* スマホを横にしたとき */
   @media (orientation:landscape) and (max-height:500px){
@@ -189,10 +212,14 @@
     .progress{font-size:20px;min-width:80px;padding:1px 12px}
     .stage{flex-direction:row;gap:8px;margin:6px 0}
     .controls button{min-height:38px;font-size:14px}
-    .end{gap:10px}
-    .end h2{font-size:56px}
-    .end p{font-size:20px}
-    .end .start-row button{min-height:46px;padding:4px 12px;font-size:16px}
+    .end{gap:6px;margin-top:4px}
+    .end h2{font-size:30px}
+    .end p{font-size:16px}
+    .end .start-row{flex-wrap:nowrap}
+    .end .start-row button{min-height:42px;padding:4px 12px;font-size:16px}
+    .list-wrap{overflow:auto}
+    .list-grid{height:auto;grid-template-columns:repeat(2,minmax(0,1fr)) !important;grid-template-rows:none !important;grid-auto-rows:auto;font-size:18px !important}
+    .list-grid .list-item{min-height:44px;flex-wrap:wrap;white-space:normal;padding:4px .5em}
   }
 </style>
 </head>
@@ -229,19 +256,20 @@
       </div>
       <div class="row">
         <div class="row-label">表示時間<span class="note">（1問を出しておく時間）</span></div>
-        <div class="opts" data-key="dSec">
-          <button type="button" data-val="5">5秒</button>
-          <button type="button" data-val="8">8秒</button>
-          <button type="button" data-val="10">10秒</button>
-          <button type="button" data-val="15">15秒</button>
+        <div class="opts time" data-key="dIdx">
+          <button type="button" data-val="0"></button>
+          <button type="button" data-val="1"></button>
+          <button type="button" data-val="2"></button>
+          <button type="button" data-val="3"></button>
         </div>
       </div>
       <div class="row">
         <div class="row-label">答えが出るまで</div>
-        <div class="opts" data-key="qSec">
-          <button type="button" data-val="3">3秒</button>
-          <button type="button" data-val="5">5秒</button>
-          <button type="button" data-val="8">8秒</button>
+        <div class="opts time" data-key="qIdx">
+          <button type="button" data-val="0"></button>
+          <button type="button" data-val="1"></button>
+          <button type="button" data-val="2"></button>
+          <button type="button" data-val="3"></button>
         </div>
       </div>
       <div class="estimate" id="estimate"></div>
@@ -294,12 +322,44 @@
       <button class="small js-fs" type="button">⛶ 全画面</button>
     </div>
     <div class="end">
-      <h2>おわり！</h2>
-      <p id="end-msg">10問 おつかれさま</p>
+      <div class="end-head">
+        <h2>おわり！</h2>
+        <p id="end-msg">10問 おつかれさま</p>
+      </div>
+      <div class="list-hint">問題をおすと、大きく表示します</div>
+      <div class="list-wrap" id="list-wrap">
+        <div class="list-grid" id="list-grid"></div>
+      </div>
       <div class="start-row">
         <button class="btn-start" type="button" id="btn-again">もう一度</button>
         <button class="btn-home2" type="button" id="btn-end-home">はじめの画面へ</button>
       </div>
+    </div>
+  </section>
+
+  <!-- 1問を大きく見る画面 -->
+  <section class="screen" id="scr-view">
+    <div class="topbar">
+      <div class="spacer"></div>
+      <div class="progress" id="view-progress">1 / 10</div>
+      <div class="spacer"></div>
+      <button class="small js-sound" type="button">効果音 オン</button>
+      <button class="small js-fs" type="button">⛶ 全画面</button>
+    </div>
+    <div class="stage">
+      <div class="panel q" id="view-panel-q">
+        <div class="panel-label">もんだい</div>
+        <div class="expr" id="view-q"></div>
+      </div>
+      <div class="panel a" id="view-panel-a">
+        <div class="panel-label">こたえ</div>
+        <div class="expr show" id="view-a"></div>
+      </div>
+    </div>
+    <div class="controls">
+      <button type="button" id="btn-view-prev">◀ 前の問題</button>
+      <button type="button" id="btn-view-next">次の問題 ▶</button>
+      <button type="button" id="btn-view-list">一覧へ戻る</button>
     </div>
   </section>
 
@@ -332,13 +392,23 @@
   var ALL_TYPES = [];
   LEVELS.forEach(function(l){ ALL_TYPES = ALL_TYPES.concat(l.types); });
 
-  /* 3乗の公式・3乗の和・差で使う数の上限 */
-  var CUBE_MAX = 5;
+  /* 高校範囲で使う数の上限（1〜3） */
+  var HI_MAX = 3;
+  var CUBE_MAX = HI_MAX;
 
   /* ---------- 設定の保存 ---------- */
   var STORE_KEY = "tennkai-settings-v1";
-  var DEFAULTS = { levels:["kyo"], types:["mono","xab","sq","diff"], count:10, dSec:8, qSec:5, sound:true };
-  var ALLOWED = { count:[5,10,15,20], dSec:[5,8,10,15], qSec:[3,5,8] };
+  var DEFAULTS = { levels:["kyo"], types:["mono","xab","sq","diff"], count:10, dIdx:3, qIdx:1, sound:true };
+  var ALLOWED = { count:[5,10,15,20], dIdx:[0,1,2,3], qIdx:[0,1,2,3] };
+
+  /* レベルごとの時間（秒）。ボタンの1番目〜4番目に対応。問題ごとに、その問題のレベルの秒数で出す */
+  var TIMES = {
+    kyo: { d:[5,6,7,8],     q:[4,5,6,7]  },
+    nyu: { d:[6,7,8,9],     q:[5,6,7,8]  },
+    kou: { d:[9,10,11,12],  q:[7,8,9,10] }
+  };
+  var LEVEL_OF = {};
+  LEVELS.forEach(function(l){ l.types.forEach(function(t){ LEVEL_OF[t] = l.id; }); });
 
   function loadSettings(){
     var s = JSON.parse(JSON.stringify(DEFAULTS));
@@ -430,6 +500,8 @@
   function mono(t){ return { terms:[t], pow:1, mono:true }; }
   function pair(){ return pick([["x","y"],["a","b"]]); }
   function coef1(){ return Math.random() < 0.5 ? 1 : rint(2,9); }  // 1 か 2〜9
+  function coef3(){ return Math.random() < 0.5 ? 1 : rint(2,HI_MAX); }  // 1 か 2〜3（高校範囲）
+  function d3(){ return sgn()*rint(1,HI_MAX); }    // ±1〜3（高校範囲）
   /* a と b が「同じでない」「符号だけちがうのでない」 */
   function twoDiff(){
     var a, b;
@@ -485,20 +557,20 @@
       var ab = twoDiff();
       return { factors:[ poly([T(1, M(v[0])), T(ab[0], M(v[1]))]), poly([T(1, M(v[0])), T(ab[1], M(v[1]))]) ], vars:v };
     },
-    /* (ax+b)(cx+d)：x の前の数がちがう */
+    /* (ax+b)(cx+d)：x の前の数がちがう（数は1〜3） */
     acbd: function(){
       var a, c;
-      do{ a = rint(1,9); c = rint(1,9); }while(a === c || Math.max(a,c) < 2);
-      return { factors:[ poly([T(a, M("x")), T(d9())]), poly([T(c, M("x")), T(d9())]) ], vars:["x"] };
+      do{ a = rint(1,HI_MAX); c = rint(1,HI_MAX); }while(a === c || Math.max(a,c) < 2);
+      return { factors:[ poly([T(a, M("x")), T(d3())]), poly([T(c, M("x")), T(d3())]) ], vars:["x"] };
     },
-    /* 3つの項の2乗：(a−2b+3c)²、(x+2y−3)² */
+    /* 3つの項の2乗：(a−2b+3c)²、(x+2y−3)²（数は1〜3） */
     tri: function(){
       if(Math.random() < 0.6){
-        return { factors:[ poly([T(coef1(), M("a")), T(sgn()*coef1(), M("b")), T(sgn()*coef1(), M("c"))], 2) ], order:"cyc", vars:["a","b","c"] };
+        return { factors:[ poly([T(coef3(), M("a")), T(sgn()*coef3(), M("b")), T(sgn()*coef3(), M("c"))], 2) ], order:"cyc", vars:["a","b","c"] };
       }
-      return { factors:[ poly([T(coef1(), M("x")), T(sgn()*coef1(), M("y")), T(d9())], 2) ], vars:["x","y"] };
+      return { factors:[ poly([T(coef3(), M("x")), T(sgn()*coef3(), M("y")), T(d3())], 2) ], vars:["x","y"] };
     },
-    /* 3乗の公式：(x+2)³、(a−3b)³（数は1〜5） */
+    /* 3乗の公式：(x+2)³、(a−3b)³（数は1〜3） */
     cube: function(){
       var k = rint(1, CUBE_MAX), s = sgn();
       if(Math.random() < 0.7) return { factors:[ poly([T(1, M("x")), T(s*k)], 3) ], vars:["x"] };
@@ -523,10 +595,15 @@
     }
   };
 
+  /* 答えに出る数の上限（入試レベルは60まで。こえたら作り直す） */
+  var ANS_LIMIT = { coef:60, two:60 };
   function makeProblem(type){
-    var p = GEN[type]();
+    var p, lim = ANS_LIMIT[type];
+    do{
+      p = GEN[type]();
+      p.ans = expand(p);
+    }while(lim && p.ans.some(function(t){ return Math.abs(t.c) > lim; }));
     p.type = type;
-    p.ans = expand(p);
     p.text = problemText(p);
     return p;
   }
@@ -603,7 +680,7 @@
   }
 
   // テスト用に外から使えるようにする
-  window.__tennkai = { GEN:GEN, makeProblem:makeProblem, makeSet:makeSet, problemText:problemText, answerText:answerText, ALL_TYPES:ALL_TYPES };
+  window.__tennkai = { GEN:GEN, timing:function(lv){ return [dispSec(lv), revealSec(lv)]; }, makeProblem:makeProblem, makeSet:makeSet, problemText:problemText, answerText:answerText, ALL_TYPES:ALL_TYPES };
 
   /* ---------- 効果音 ---------- */
   var audioCtx = null;
@@ -652,7 +729,7 @@
   /* ---------- 画面 ---------- */
   var $ = function(id){ return document.getElementById(id); };
   function show(id){
-    ["scr-setup","scr-play","scr-end"].forEach(function(s){ $(s).classList.toggle("active", s === id); });
+    ["scr-setup","scr-play","scr-end","scr-view"].forEach(function(s){ $(s).classList.toggle("active", s === id); });
     fitAll();
   }
 
@@ -689,6 +766,20 @@
         b.classList.toggle("on", String(settings[k]) === b.getAttribute("data-val"));
       });
     });
+    /* 時間のボタン：選んでいるレベルの秒数を表示（2つ以上なら、レベルごとに1行ずつ） */
+    var lvs = activeLevels();
+    [["dIdx","d"],["qIdx","q"]].forEach(function(kk){
+      document.querySelectorAll('.opts[data-key="' + kk[0] + '"] button').forEach(function(b){
+        var i = Number(b.getAttribute("data-val"));
+        if(lvs.length === 1){
+          b.textContent = TIMES[lvs[0].id][kk[1]][i] + "秒";
+        }else{
+          b.innerHTML = lvs.map(function(l){
+            return '<span class="tline"><span class="tlv">' + l.name.charAt(0) + "</span>" + TIMES[l.id][kk[1]][i] + "秒</span>";
+          }).join("");
+        }
+      });
+    });
     document.querySelectorAll(".js-sound").forEach(function(b){
       b.textContent = settings.sound ? "効果音 オン" : "効果音 オフ";
       b.classList.toggle("on", settings.sound);
@@ -700,15 +791,31 @@
     else { est.className = "estimate warn"; est.textContent = "種類を1つ以上選んでください"; }
   }
 
-  /* 答えを出す時刻（秒）。答えを2秒以上は見せられるようにする */
-  function revealAt(){ return Math.min(settings.qSec, settings.dSec - 2); }
+  /* 種類を選んでいるレベル（なければ、選んでいるレベル。それもなければ教科書） */
+  function activeLevels(){
+    var a = LEVELS.filter(function(l){
+      return l.types.some(function(t){ return settings.types.indexOf(t) >= 0; });
+    });
+    if(!a.length) a = LEVELS.filter(function(l){ return settings.levels.indexOf(l.id) >= 0; });
+    return a.length ? a : [LEVELS[0]];
+  }
+  /* そのレベルの表示時間（秒） */
+  function dispSec(lv){ return TIMES[lv].d[settings.dIdx]; }
+  /* そのレベルで答えを出す時刻（秒）。表示時間以上のときは、切り替わる1秒前に出す */
+  function revealSec(lv){ return Math.min(TIMES[lv].q[settings.qIdx], dispSec(lv) - 1); }
 
-  /* 1回にかかる時間（例：10問 × 8秒 ＝ 約1分20秒） */
+  /* 1回にかかる時間のめやす（選んだ種類は同じくらいの数ずつ出る） */
   function estimateText(){
-    var total = settings.count * settings.dSec;
+    var ts = settings.types, sum = 0;
+    ts.forEach(function(t){ sum += dispSec(LEVEL_OF[t]); });
+    var total = Math.round(settings.count * sum / ts.length);
     var m = Math.floor(total / 60), s = total % 60;
     var t = m === 0 ? s + "秒" : m + "分" + (s ? s + "秒" : "");
-    return settings.count + "問 × " + settings.dSec + "秒 ＝ 約" + t + "（答えは " + revealAt() + "秒後に出ます）";
+    var lvs = activeLevels();
+    var ans = lvs.length === 1
+      ? "答えは " + revealSec(lvs[0].id) + "秒後に出ます"
+      : "答え：" + lvs.map(function(l){ return l.name + " " + revealSec(l.id) + "秒後"; }).join("・");
+    return settings.count + "問で 約" + t + "（" + ans + "）";
   }
 
   $("level-opts").addEventListener("click", function(e){
@@ -787,8 +894,7 @@
     return size;
   }
   /* 答え：1行で小さくなりすぎるときは、2行に分けて大きく見せる */
-  function fitAnswer(){
-    var el = $("a-expr"), panel = $("panel-a"), p = st.list[st.idx];
+  function fitAnswerIn(el, panel, p){
     if(!p || !el.innerHTML) return;
     el.innerHTML = answerHTML(p);
     var one = fit(el, panel);
@@ -798,11 +904,38 @@
       if(two < one * 1.2){ el.innerHTML = answerHTML(p); fit(el, panel); }
     }
   }
+  function fitAnswer(){ fitAnswerIn($("a-expr"), $("panel-a"), st.list[st.idx]); }
   function fitAll(){
     if($("scr-play").classList.contains("active")){
       fit($("q-expr"), $("panel-q"));
       fitAnswer();
     }
+    if($("scr-view").classList.contains("active")){
+      fit($("view-q"), $("view-panel-q"));
+      fitAnswerIn($("view-a"), $("view-panel-a"), st.list[viewIdx]);
+    }
+    if($("scr-end").classList.contains("active")) fitList();
+  }
+
+  /* 一覧：問題数に合わせて列の数と文字の大きさを決める（スマホでは下に動かして見る） */
+  var narrow = window.matchMedia("(max-width:760px), (orientation:landscape) and (max-height:500px)");
+  function fitList(){
+    var grid = $("list-grid"), items = grid.children;
+    if(!items.length) return;
+    if(narrow.matches){ grid.style.fontSize = ""; grid.style.gridTemplateColumns = ""; grid.style.gridTemplateRows = ""; grid.style.gridAutoFlow = ""; return; }
+    var n = items.length, cols = n <= 5 ? 1 : 2, rows = Math.ceil(n / cols), gap = 6;
+    grid.style.gridTemplateColumns = "repeat(" + cols + ", minmax(0, 1fr))";
+    grid.style.gridTemplateRows = "repeat(" + rows + ", minmax(0, 1fr))";
+    grid.style.gridAutoFlow = "column";   // 1〜10 を左の列、11〜20 を右の列に
+    var cellH = (grid.clientHeight - gap*(rows-1)) / rows;
+    var size = Math.max(12, Math.min(cellH * 0.5, 48));
+    grid.style.fontSize = size + "px";
+    var worst = 1;
+    for(var i=0; i<items.length; i++){
+      var r = items[i].scrollWidth / items[i].clientWidth;
+      if(r > worst) worst = r;
+    }
+    if(worst > 1) grid.style.fontSize = Math.max(12, size / worst / 1.03) + "px";
   }
   window.addEventListener("resize", fitAll);
 
@@ -860,8 +993,44 @@
   function finish(){
     st.running = false;
     $("end-msg").textContent = st.list.length + "問 おつかれさま";
+    buildList();
     show("scr-end");
+    $("list-wrap").scrollTop = 0;
   }
+
+  /* ---------- 問題の一覧と、1問を大きく見る画面 ---------- */
+  function buildList(){
+    $("list-grid").innerHTML = st.list.map(function(p, i){
+      return '<button type="button" class="list-item" data-i="' + i + '" aria-label="' +
+        (i+1) + "番 " + p.text + " ＝ " + answerText(p) + '">' +
+        '<span class="no">' + (i+1) + '.</span>' +
+        '<span class="pq">' + problemHTML(p) + '</span>' +
+        '<span class="eq">＝</span>' +
+        '<span class="ans">' + answerHTML(p) + '</span></button>';
+    }).join("");
+  }
+  var viewIdx = 0;
+  function showView(i){
+    viewIdx = i;
+    var p = st.list[i];
+    $("view-progress").textContent = (i+1) + " / " + st.list.length;
+    $("view-q").innerHTML = problemHTML(p);
+    $("view-q").setAttribute("aria-label", p.text);
+    $("view-a").innerHTML = answerHTML(p);
+    $("view-a").setAttribute("aria-label", answerText(p));
+    $("btn-view-prev").disabled = i <= 0;
+    $("btn-view-next").disabled = i >= st.list.length-1;
+    show("scr-view");
+  }
+  $("list-grid").addEventListener("click", function(e){
+    var b = e.target.closest(".list-item"); if(!b) return;
+    showView(Number(b.getAttribute("data-i")));
+  });
+  $("btn-view-prev").addEventListener("click", function(){ if(viewIdx > 0) showView(viewIdx-1); });
+  $("btn-view-next").addEventListener("click", function(){ if(viewIdx < st.list.length-1) showView(viewIdx+1); });
+  $("btn-view-list").addEventListener("click", function(){ show("scr-end"); });
+  // テスト用：問題を最後まで流さずに、終わりの画面を出す
+  window.__tennkai.showEnd = function(list){ st.list = list; finish(); };
   function startGame(){
     if(!settings.types.length) return;
     st.list = makeSet(settings.types, settings.count);
@@ -878,7 +1047,7 @@
     var now = performance.now(), dt = now - lastTick;
     lastTick = now;
     if(!st.running) return;
-    st.elapsed += Math.min(dt, 500);
+    st.elapsed += Math.min(dt, 2000);
     if(st.phase === "cd"){
       if(st.elapsed >= 1000){
         st.elapsed = 0;
@@ -886,8 +1055,11 @@
         if(st.cd > 0) showCount(); else goTo(0);
       }
     }
-    else if(st.phase === "q"){ if(st.elapsed >= revealAt()*1000) reveal(); }
-    else if(st.elapsed >= settings.dSec*1000) next();
+    else{
+      var lv = LEVEL_OF[st.list[st.idx].type];
+      if(st.phase === "q"){ if(st.elapsed >= revealSec(lv)*1000) reveal(); }
+      else if(st.elapsed >= dispSec(lv)*1000) next();
+    }
   }, 50);
 
   $("btn-start").addEventListener("click", startGame);
