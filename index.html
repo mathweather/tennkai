@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>展開速算フラッシュ｜中3・数学Ⅰ 式の展開の練習</title>
+<meta name="description" content="中学3年「式の展開」から高校数学Ⅰの展開公式まで、フラッシュ形式でテンポよく練習できるアプリ。レベル・種類・問題数・表示時間を選べ、授業の最初の5分や家庭学習に使えます。">
+<style>
+  :root{
+    --night:#070b24;
+    --night2:#121a4a;
+    --ink:#eaf6ff;
+    --dim:rgba(234,246,255,.6);
+    --cyan:#5ef2ff;
+    --yellow:#ffe45e;
+    --pink:#ff6ad5;
+    --line:rgba(94,242,255,.35);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:var(--night);
+    color:var(--ink);
+    font-family:"UD デジタル 教科書体 N-B","UD Digi Kyokasho N-B","BIZ UDPGothic","Hiragino Maru Gothic ProN","Hiragino Sans","Meiryo","Noto Sans JP",sans-serif;
+    -webkit-tap-highlight-color:transparent;
+    user-select:none;-webkit-user-select:none;
+  }
+  .app{height:100vh;height:100dvh;padding:10px;display:flex}
+  .sky{
+    flex:1;min-width:0;
+    border-radius:14px;
+    border:2px solid rgba(94,242,255,.25);
+    background:
+      radial-gradient(1.5px 1.5px at 12% 18%, #fff, transparent),
+      radial-gradient(1px 1px at 28% 72%, #fff, transparent),
+      radial-gradient(1.5px 1.5px at 46% 12%, rgba(255,255,255,.9), transparent),
+      radial-gradient(1px 1px at 63% 58%, #fff, transparent),
+      radial-gradient(1.5px 1.5px at 78% 22%, rgba(255,255,255,.85), transparent),
+      radial-gradient(1px 1px at 88% 80%, #fff, transparent),
+      radial-gradient(1px 1px at 6% 90%, rgba(255,255,255,.8), transparent),
+      radial-gradient(1px 1px at 54% 92%, rgba(255,255,255,.7), transparent),
+      radial-gradient(ellipse at 85% 0%, rgba(255,106,213,.16), transparent 55%),
+      radial-gradient(ellipse at 0% 100%, rgba(94,242,255,.14), transparent 55%),
+      linear-gradient(170deg,var(--night2),var(--night));
+    box-shadow:0 0 24px rgba(94,242,255,.15), inset 0 0 50px rgba(0,0,0,.5);
+    display:flex;flex-direction:column;
+    padding:12px 16px;
+    overflow:auto;
+  }
+  .screen{display:none;flex:1;flex-direction:column;min-height:0}
+  .screen.active{display:flex}
+
+  /* 上のバー */
+  .topbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .title{
+    font-size:clamp(20px,2.6vw,34px);font-weight:700;letter-spacing:.05em;
+    color:var(--cyan);text-shadow:0 0 8px rgba(94,242,255,.8),0 0 18px rgba(94,242,255,.4);
+  }
+  .sub{font-size:clamp(14px,1.6vw,20px);color:var(--dim)}
+  .spacer{flex:1}
+  .progress{
+    font-size:clamp(22px,3vw,40px);font-weight:700;
+    color:var(--pink);text-shadow:0 0 8px rgba(255,106,213,.7);
+    border:2px solid rgba(255,106,213,.6);border-radius:999px;
+    box-shadow:0 0 10px rgba(255,106,213,.3);
+    padding:2px 22px;min-width:120px;text-align:center;
+  }
+
+  /* ボタン */
+  button,a.home{
+    font:inherit;color:var(--cyan);
+    background:rgba(94,242,255,.06);
+    border:2px solid rgba(94,242,255,.6);
+    border-radius:14px;
+    min-height:48px;padding:6px 14px;
+    font-size:clamp(15px,1.5vw,20px);font-weight:700;
+    cursor:pointer;
+    touch-action:manipulation;
+    box-shadow:0 0 6px rgba(94,242,255,.2);
+  }
+  button:active,a.home:active{transform:scale(.97)}
+  button.on{background:var(--cyan);color:#06123a;border-color:var(--cyan);box-shadow:0 0 14px rgba(94,242,255,.7)}
+  button.small,a.home{min-height:44px;padding:4px 12px;font-size:clamp(14px,1.3vw,18px)}
+  a.home{display:inline-flex;align-items:center;text-decoration:none;white-space:nowrap}
+  .btn-start{
+    background:var(--pink);color:#3a0030;border-color:var(--pink);
+    box-shadow:0 0 18px rgba(255,106,213,.7);
+    font-size:clamp(22px,2.6vw,32px);padding:10px 40px;min-height:64px;
+  }
+  button:disabled{opacity:.3;cursor:default;box-shadow:none}
+  button:disabled:active{transform:none}
+
+  /* はじめの画面 */
+  .setup{flex:1;display:flex;flex-direction:column;justify-content:center;gap:18px;max-width:1000px;width:100%;margin:0 auto;padding:16px 0}
+  .row{display:flex;flex-direction:column;gap:8px}
+  .row-label{font-size:clamp(16px,1.7vw,22px);color:var(--dim)}
+  .row-label .note{font-size:.85em}
+  .opts{display:flex;flex-wrap:wrap;gap:8px}
+  .opts button{flex:1 1 0;min-width:64px}
+  .opts.level button{min-height:60px;font-size:clamp(18px,2vw,26px)}
+  .type-groups{display:flex;flex-direction:column;gap:10px}
+  .type-group{display:flex;flex-direction:column;gap:6px;padding:8px 10px;border:1px dashed var(--line);border-radius:12px}
+  .type-group .g-name{font-size:clamp(14px,1.4vw,18px);color:var(--yellow)}
+  .type-group .opts button{flex:1 1 auto;min-width:120px;font-size:clamp(16px,1.7vw,22px)}
+  .type-empty{color:var(--dim);font-size:clamp(14px,1.5vw,18px)}
+  .estimate{text-align:center;font-size:clamp(15px,1.6vw,21px);color:var(--dim)}
+  .warn{color:var(--pink)}
+  .start-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+
+  /* 式の書き方 */
+  .v{font-family:"Times New Roman","Times",serif;font-style:italic;font-weight:700;padding:0 .02em}
+  sup{font-size:.58em;line-height:0;position:relative;top:-.05em;vertical-align:super;margin-left:.02em}
+  .mi{display:inline-block;width:.5em;height:.1em;background:currentColor;border-radius:.05em;vertical-align:.3em;margin:0 .04em}
+  .op{margin:0 .06em}
+  .op.w{margin:0 .22em}
+  .op .mi{margin:0}
+
+  /* 出題画面 */
+  .stage{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px;margin:10px 0}
+  .panel{
+    position:relative;flex:1 1 0;
+    border:2px solid rgba(94,242,255,.3);border-radius:16px;
+    background:rgba(5,10,40,.45);
+    display:flex;align-items:center;justify-content:center;
+    overflow:hidden;min-width:0;min-height:0;
+  }
+  .panel.a{border-color:rgba(255,228,94,.3)}
+  .panel-label{position:absolute;top:8px;left:14px;font-size:clamp(14px,1.4vw,20px);color:var(--dim)}
+  .expr{white-space:nowrap;font-weight:700;line-height:1.25;display:inline-block;padding:0 .2em;text-align:center}
+  .panel.q .expr{color:var(--ink);text-shadow:0 0 10px rgba(94,242,255,.9),0 0 26px rgba(94,242,255,.45)}
+  .panel.q .expr.cd{color:var(--pink);text-shadow:0 0 12px rgba(255,106,213,.9),0 0 30px rgba(255,106,213,.5)}
+  /* 答えは出すときだけふわっと。消すときは一瞬で */
+  .panel.a .expr{color:var(--yellow);text-shadow:0 0 10px rgba(255,228,94,.8),0 0 24px rgba(255,228,94,.35);opacity:0;transition:none}
+  .panel.a .expr.show{opacity:1;transition:opacity .25s}
+
+  .controls{display:flex;flex-wrap:wrap;gap:8px}
+  .controls > button{flex:1 1 auto}
+
+  /* おわりの画面 */
+  .end{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;text-align:center}
+  .end h2{font-size:clamp(56px,10vw,140px);color:var(--yellow);text-shadow:0 0 14px rgba(255,228,94,.8),0 0 36px rgba(255,228,94,.4)}
+  .end p{font-size:clamp(22px,3vw,40px)}
+  .end .btn-home2{min-height:64px;padding:10px 30px}
+
+  /* このアプリについて（最初の画面だけ） */
+  .about-app{width:100%;max-width:640px;margin:16px auto 0;text-align:left;color:inherit;
+    border:1px solid rgba(128,128,128,.45);border-radius:12px;background:rgba(128,128,128,.10)}
+  .about-app summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;
+    padding:10px 14px;font-weight:bold;font-size:16px;list-style:none}
+  .about-app summary::-webkit-details-marker{display:none}
+  .about-app summary::before{content:"▶";font-size:.8em;transition:transform .15s}
+  .about-app[open] summary::before{transform:rotate(90deg)}
+  .about-app summary:focus-visible{outline:3px solid currentColor;outline-offset:2px;border-radius:12px}
+  .about-app dl{margin:0;padding:0 16px 14px;font-size:15px;line-height:1.7}
+  .about-app dt{margin:8px 0 0;font-weight:bold}
+  .about-app dd{margin:2px 0 0;padding:0}
+
+  /* スマホ（縦向き） */
+  @media (max-width:760px){
+    .app{padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))}
+    .sky{padding:10px}
+    .topbar{gap:6px}
+    button.small,a.home{min-height:40px;padding:2px 10px;font-size:13px}
+    #scr-setup .title{order:10;flex-basis:100%;text-align:center;font-size:22px}
+    #play-mode{display:none}
+    .progress{font-size:22px;min-width:84px;padding:2px 12px}
+    .setup{gap:12px;padding:10px 0;justify-content:flex-start}
+    .row{gap:4px}
+    .row-label{font-size:14px}
+    .opts{gap:6px}
+    .opts button{min-width:0;min-height:46px;padding:4px 2px;font-size:15px}
+    .opts.level button{min-height:50px;font-size:17px}
+    .type-group{padding:6px 8px}
+    .type-group .opts button{flex:1 1 40%;min-width:0;font-size:16px}
+    .estimate{font-size:14px}
+    .start-row .btn-start{width:100%;min-height:56px;font-size:22px;padding:6px}
+    .stage{gap:8px;margin:8px 0}
+    .panel-label{top:4px;left:10px;font-size:12px}
+    .controls button{min-height:46px;font-size:15px;padding:4px 6px;white-space:nowrap}
+    .end{gap:16px}
+    .end .start-row{width:100%}
+    .end .start-row button{flex:1 1 100%;padding:8px 10px;white-space:nowrap}
+  }
+  /* スマホを横にしたとき */
+  @media (orientation:landscape) and (max-height:500px){
+    .sky{padding:6px 10px}
+    button.small,a.home{min-height:36px;padding:2px 10px;font-size:13px}
+    #scr-setup .title{order:0;flex-basis:auto;text-align:left;font-size:20px}
+    .progress{font-size:20px;min-width:80px;padding:1px 12px}
+    .stage{flex-direction:row;gap:8px;margin:6px 0}
+    .controls button{min-height:38px;font-size:14px}
+    .end{gap:10px}
+    .end h2{font-size:56px}
+    .end p{font-size:20px}
+    .end .start-row button{min-height:46px;padding:4px 12px;font-size:16px}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+<div class="sky">
+
+  <!-- はじめの画面 -->
+  <section class="screen active" id="scr-setup">
+    <div class="topbar">
+      <a class="home" href="/">← 数学倉庫</a>
+      <div class="title">展開速算フラッシュ</div>
+      <div class="spacer"></div>
+      <button class="small js-sound" type="button">効果音 オン</button>
+      <button class="small js-fs" type="button">⛶ 全画面</button>
+    </div>
+    <div class="setup">
+      <div class="row">
+        <div class="row-label">レベル<span class="note">（いくつでも選べます）</span></div>
+        <div class="opts level" id="level-opts"></div>
+      </div>
+      <div class="row">
+        <div class="row-label">種類<span class="note">（選んだ種類がまざって出ます）</span></div>
+        <div class="type-groups" id="type-groups"></div>
+      </div>
+      <div class="row">
+        <div class="row-label">問題数</div>
+        <div class="opts" data-key="count">
+          <button type="button" data-val="5">5問</button>
+          <button type="button" data-val="10">10問</button>
+          <button type="button" data-val="15">15問</button>
+          <button type="button" data-val="20">20問</button>
+        </div>
+      </div>
+      <div class="row">
+        <div class="row-label">表示時間<span class="note">（1問を出しておく時間）</span></div>
+        <div class="opts" data-key="dSec">
+          <button type="button" data-val="5">5秒</button>
+          <button type="button" data-val="8">8秒</button>
+          <button type="button" data-val="10">10秒</button>
+          <button type="button" data-val="15">15秒</button>
+        </div>
+      </div>
+      <div class="row">
+        <div class="row-label">答えが出るまで</div>
+        <div class="opts" data-key="qSec">
+          <button type="button" data-val="3">3秒</button>
+          <button type="button" data-val="5">5秒</button>
+          <button type="button" data-val="8">8秒</button>
+        </div>
+      </div>
+      <div class="estimate" id="estimate"></div>
+      <div class="start-row">
+        <button class="btn-start" type="button" id="btn-start">▶ スタート</button>
+      </div>
+    </div>
+    <details class="about-app">
+      <summary>このアプリについて</summary>
+      <dl>
+        <dt>どんなアプリ？</dt><dd>中学3年「式の展開」から高校数学Ⅰの展開公式まで、フラッシュ形式で次々に展開する練習アプリです。</dd>
+        <dt>使い方</dt><dd>レベル・種類・問題数・時間を選んでスタート。「3・2・1」のあと問題が出て、少しすると答えが表示されます。</dd>
+        <dt>授業での使い方の例</dt><dd>テレビやプロジェクターに全画面で映し、クラス全員で声に出して答える復習に。</dd>
+      </dl>
+    </details>
+  </section>
+
+  <!-- 出題画面 -->
+  <section class="screen" id="scr-play">
+    <div class="topbar">
+      <div class="sub" id="play-mode"></div>
+      <div class="spacer"></div>
+      <div class="progress" id="progress">1 / 10</div>
+      <div class="spacer"></div>
+      <button class="small js-sound" type="button">効果音 オン</button>
+      <button class="small js-fs" type="button">⛶ 全画面</button>
+    </div>
+    <div class="stage">
+      <div class="panel q" id="panel-q">
+        <div class="panel-label">もんだい</div>
+        <div class="expr" id="q-expr"></div>
+      </div>
+      <div class="panel a" id="panel-a">
+        <div class="panel-label">こたえ</div>
+        <div class="expr" id="a-expr"></div>
+      </div>
+    </div>
+    <div class="controls">
+      <button type="button" id="btn-restart">↺ 最初から</button>
+      <button type="button" id="btn-home">はじめの画面へ</button>
+    </div>
+  </section>
+
+  <!-- おわりの画面 -->
+  <section class="screen" id="scr-end">
+    <div class="topbar">
+      <a class="home" href="/">← 数学倉庫</a>
+      <div class="spacer"></div>
+      <button class="small js-sound" type="button">効果音 オン</button>
+      <button class="small js-fs" type="button">⛶ 全画面</button>
+    </div>
+    <div class="end">
+      <h2>おわり！</h2>
+      <p id="end-msg">10問 おつかれさま</p>
+      <div class="start-row">
+        <button class="btn-start" type="button" id="btn-again">もう一度</button>
+        <button class="btn-home2" type="button" id="btn-end-home">はじめの画面へ</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- レベルと種類 ---------- */
+  var LEVELS = [
+    { id:"kyo", name:"教科書",   types:["mono","xab","sq","diff"] },
+    { id:"nyu", name:"入試",     types:["coef","two"] },
+    { id:"kou", name:"高校範囲", types:["acbd","tri","cube","cubesum"] }
+  ];
+  var V = function(s){ return '<span class="v">' + s + '</span>'; };
+  var TYPE_LABEL = {
+    mono:   "単項式×多項式",
+    xab:    "(" + V("x") + "+" + V("a") + ")(" + V("x") + "+" + V("b") + ")",
+    sq:     "(" + V("x") + "±" + V("a") + ")<sup>2</sup>",
+    diff:   "(" + V("x") + "+" + V("a") + ")(" + V("x") + "−" + V("a") + ")",
+    coef:   V("x") + " の前に数がつく",
+    two:    "文字が2つ",
+    acbd:   "(" + V("ax") + "+" + V("b") + ")(" + V("cx") + "+" + V("d") + ")",
+    tri:    "3つの項の2乗",
+    cube:   "3乗の公式",
+    cubesum:"3乗の和・差"
+  };
+  var ALL_TYPES = [];
+  LEVELS.forEach(function(l){ ALL_TYPES = ALL_TYPES.concat(l.types); });
+
+  /* 3乗の公式・3乗の和・差で使う数の上限 */
+  var CUBE_MAX = 5;
+
+  /* ---------- 設定の保存 ---------- */
+  var STORE_KEY = "tennkai-settings-v1";
+  var DEFAULTS = { levels:["kyo"], types:["mono","xab","sq","diff"], count:10, dSec:8, qSec:5, sound:true };
+  var ALLOWED = { count:[5,10,15,20], dSec:[5,8,10,15], qSec:[3,5,8] };
+
+  function loadSettings(){
+    var s = JSON.parse(JSON.stringify(DEFAULTS));
+    try{
+      var raw = localStorage.getItem(STORE_KEY);
+      if(raw){
+        var o = JSON.parse(raw);
+        Object.keys(ALLOWED).forEach(function(k){
+          if(o && ALLOWED[k].indexOf(o[k]) >= 0) s[k] = o[k];
+        });
+        if(o && typeof o.sound === "boolean") s.sound = o.sound;
+        if(o && Array.isArray(o.levels)){
+          s.levels = LEVELS.map(function(l){ return l.id; }).filter(function(id){ return o.levels.indexOf(id) >= 0; });
+        }
+        if(o && Array.isArray(o.types)){
+          s.types = ALL_TYPES.filter(function(t){ return o.types.indexOf(t) >= 0 && typeOn(s.levels, t); });
+        }
+      }
+    }catch(e){}
+    return s;
+  }
+  function typeOn(levels, t){
+    return LEVELS.some(function(l){ return levels.indexOf(l.id) >= 0 && l.types.indexOf(t) >= 0; });
+  }
+  function saveSettings(){
+    try{ localStorage.setItem(STORE_KEY, JSON.stringify(settings)); }catch(e){}
+  }
+  var settings = loadSettings();
+
+  /* ---------- 式（多項式）の計算 ---------- */
+  // 項 = { c: 係数, m: { 文字: 次数 } }
+  function T(c, m){ return { c:c, m:m || {} }; }
+  function key(m){
+    return Object.keys(m).filter(function(v){ return m[v] > 0; }).sort().map(function(v){ return v + m[v]; }).join("");
+  }
+  function mulTerm(a, b){
+    var m = {}, v;
+    for(v in a.m) m[v] = (m[v] || 0) + a.m[v];
+    for(v in b.m) m[v] = (m[v] || 0) + b.m[v];
+    return T(a.c * b.c, m);
+  }
+  function mulPoly(A, B){
+    var out = [];
+    A.forEach(function(a){ B.forEach(function(b){ out.push(mulTerm(a, b)); }); });
+    return combine(out);
+  }
+  function combine(list){
+    var map = {}, order = [];
+    list.forEach(function(t){
+      var k = key(t.m);
+      if(!(k in map)){ map[k] = T(0, t.m); order.push(k); }
+      map[k].c += t.c;
+    });
+    return order.map(function(k){ return map[k]; }).filter(function(t){ return t.c !== 0; });
+  }
+  function degree(m){ var d = 0; for(var v in m) d += m[v]; return d; }
+
+  /* 問題を展開して、答えの項を教科書の順に並べる */
+  var CYC_RANK = { a2:0, b2:1, c2:2, a1b1:3, b1c1:4, a1c1:5, a1:6, b1:7, c1:8, "":9 };
+  function expand(p){
+    var res = [T(1, {})];
+    p.factors.forEach(function(f){
+      for(var i=0; i<(f.pow || 1); i++) res = mulPoly(res, f.terms);
+    });
+    if(p.order === "cyc"){
+      res.sort(function(s, t){ return CYC_RANK[key(s.m)] - CYC_RANK[key(t.m)]; });
+    }else{
+      var vars = p.vars;
+      res.sort(function(s, t){
+        var d = degree(t.m) - degree(s.m);
+        if(d) return d;
+        for(var i=0; i<vars.length; i++){
+          var e = (t.m[vars[i]] || 0) - (s.m[vars[i]] || 0);
+          if(e) return e;
+        }
+        return 0;
+      });
+    }
+    return res;
+  }
+
+  /* ---------- 問題づくり ---------- */
+  function rint(a,b){ return a + Math.floor(Math.random()*(b-a+1)); }
+  function sgn(){ return Math.random() < 0.5 ? -1 : 1; }
+  function pick(arr){ return arr[rint(0, arr.length-1)]; }
+  function d9(){ return sgn()*rint(1,9); }         // ±1〜9
+  function M(v){ var m = {}; m[v] = 1; return m; }  // 文字1つ
+  function poly(terms, pow){ return { terms:terms, pow:pow || 1 }; }
+  function mono(t){ return { terms:[t], pow:1, mono:true }; }
+  function pair(){ return pick([["x","y"],["a","b"]]); }
+  function coef1(){ return Math.random() < 0.5 ? 1 : rint(2,9); }  // 1 か 2〜9
+  /* a と b が「同じでない」「符号だけちがうのでない」 */
+  function twoDiff(){
+    var a, b;
+    do{ a = d9(); b = d9(); }while(a === b || a === -b);
+    return [a, b];
+  }
+
+  var GEN = {
+    /* 単項式×多項式：3x(x−4)、−2a(3a+5b) */
+    mono: function(){
+      var c = rint(1,9) * sgn(); if(c === 1) c = -1;
+      var p = coef1(), q = d9();
+      if(Math.random() < 0.3){
+        return { factors:[ mono(T(c, M("a"))), poly([T(p, M("a")), T(q, M("b"))]) ], vars:["a","b"] };
+      }
+      return { factors:[ mono(T(c, M("x"))), poly([T(p, M("x")), T(q)]) ], vars:["x"] };
+    },
+    /* (x+a)(x+b) */
+    xab: function(){
+      var ab = twoDiff();
+      return { factors:[ poly([T(1, M("x")), T(ab[0])]), poly([T(1, M("x")), T(ab[1])]) ], vars:["x"] };
+    },
+    /* (x±a)² */
+    sq: function(){
+      return { factors:[ poly([T(1, M("x")), T(d9())], 2) ], vars:["x"] };
+    },
+    /* (x+a)(x−a) */
+    diff: function(){
+      var a = rint(1,9), s = sgn();
+      return { factors:[ poly([T(1, M("x")), T(s*a)]), poly([T(1, M("x")), T(-s*a)]) ], vars:["x"] };
+    },
+    /* x の前に数がつく：(2x+3)(2x−5)、(3x−4)²、(5x+2)(5x−2) */
+    coef: function(){
+      var p = rint(2,9), r = Math.random(), x = T(p, M("x"));
+      if(r < 0.5){
+        var ab = twoDiff();
+        return { factors:[ poly([x, T(ab[0])]), poly([T(p, M("x")), T(ab[1])]) ], vars:["x"] };
+      }
+      if(r < 0.75) return { factors:[ poly([x, T(d9())], 2) ], vars:["x"] };
+      var a = rint(1,9), s = sgn();
+      return { factors:[ poly([x, T(s*a)]), poly([T(p, M("x")), T(-s*a)]) ], vars:["x"] };
+    },
+    /* 文字が2つ：(3a−2b)²、(2x+5y)(2x−5y)、(x+3y)(x−4y) */
+    two: function(){
+      var v = pair(), r = Math.random();
+      if(r < 0.35){
+        return { factors:[ poly([T(coef1(), M(v[0])), T(sgn()*coef1(), M(v[1]))], 2) ], vars:v };
+      }
+      if(r < 0.6){
+        var p = coef1(), q = coef1(), s = sgn();
+        return { factors:[ poly([T(p, M(v[0])), T(s*q, M(v[1]))]), poly([T(p, M(v[0])), T(-s*q, M(v[1]))]) ], vars:v };
+      }
+      var ab = twoDiff();
+      return { factors:[ poly([T(1, M(v[0])), T(ab[0], M(v[1]))]), poly([T(1, M(v[0])), T(ab[1], M(v[1]))]) ], vars:v };
+    },
+    /* (ax+b)(cx+d)：x の前の数がちがう */
+    acbd: function(){
+      var a, c;
+      do{ a = rint(1,9); c = rint(1,9); }while(a === c || Math.max(a,c) < 2);
+      return { factors:[ poly([T(a, M("x")), T(d9())]), poly([T(c, M("x")), T(d9())]) ], vars:["x"] };
+    },
+    /* 3つの項の2乗：(a−2b+3c)²、(x+2y−3)² */
+    tri: function(){
+      if(Math.random() < 0.6){
+        return { factors:[ poly([T(coef1(), M("a")), T(sgn()*coef1(), M("b")), T(sgn()*coef1(), M("c"))], 2) ], order:"cyc", vars:["a","b","c"] };
+      }
+      return { factors:[ poly([T(coef1(), M("x")), T(sgn()*coef1(), M("y")), T(d9())], 2) ], vars:["x","y"] };
+    },
+    /* 3乗の公式：(x+2)³、(a−3b)³（数は1〜5） */
+    cube: function(){
+      var k = rint(1, CUBE_MAX), s = sgn();
+      if(Math.random() < 0.7) return { factors:[ poly([T(1, M("x")), T(s*k)], 3) ], vars:["x"] };
+      var v = pair();
+      return { factors:[ poly([T(1, M(v[0])), T(s*k, M(v[1]))], 3) ], vars:v };
+    },
+    /* 3乗の和・差：(x−1)(x²+x+1)、(x+2)(x²−2x+4) */
+    cubesum: function(){
+      var k = rint(1, CUBE_MAX), s = sgn();
+      if(Math.random() < 0.75){
+        return { factors:[
+          poly([T(1, M("x")), T(s*k)]),
+          poly([T(1, {x:2}), T(-s*k, M("x")), T(k*k)])
+        ], vars:["x"] };
+      }
+      var v = pair(), m2a = {}, mab = {}, m2b = {};
+      m2a[v[0]] = 2; mab[v[0]] = 1; mab[v[1]] = 1; m2b[v[1]] = 2;
+      return { factors:[
+        poly([T(1, M(v[0])), T(s*k, M(v[1]))]),
+        poly([T(1, m2a), T(-s*k, mab), T(k*k, m2b)])
+      ], vars:v };
+    }
+  };
+
+  function makeProblem(type){
+    var p = GEN[type]();
+    p.type = type;
+    p.ans = expand(p);
+    p.text = problemText(p);
+    return p;
+  }
+
+  /* 選んだ種類を順番にまぜて出す。同じ問題はなるべく出さない（どうしても足りないときも、続けては出さない） */
+  function shuffle(a){
+    for(var i=a.length-1; i>0; i--){ var j = rint(0,i), t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+  function makeSet(types, count){
+    var order = [];
+    while(order.length < count) order = order.concat(shuffle(types.slice()));
+    order = order.slice(0, count);
+    var list = [], used = {};
+    order.forEach(function(type, i){
+      var p, tries = 0, prev = list[i-1];
+      do{
+        p = makeProblem(type);
+        tries++;
+      }while((used[p.text] && tries < 300) || (prev && prev.text === p.text && tries < 600));
+      used[p.text] = true;
+      list.push(p);
+    });
+    return list;
+  }
+
+  /* ---------- 表示用の文字 ---------- */
+  var SUP = { 2:"²", 3:"³", 4:"⁴", 5:"⁵", 6:"⁶" };
+  function varOrder(m, cyc){
+    var vs = Object.keys(m).filter(function(v){ return m[v] > 0; }).sort();
+    if(cyc && vs.join("") === "ac") vs = ["c","a"];   // 2ca の書き方
+    return vs;
+  }
+  function termText(t, first, cyc){
+    var vs = varOrder(t.m, cyc), a = Math.abs(t.c), s = "";
+    if(first) s = t.c < 0 ? "−" : "";
+    else s = t.c < 0 ? " − " : " + ";
+    if(a !== 1 || !vs.length) s += a;
+    vs.forEach(function(v){ s += v + (t.m[v] > 1 ? SUP[t.m[v]] : ""); });
+    return s;
+  }
+  var MI = '<span class="mi"></span>';
+  function termHTML(t, first, cyc, wide){
+    var vs = varOrder(t.m, cyc), a = Math.abs(t.c), s = "";
+    var cls = wide ? "op w" : "op";
+    if(first) s = t.c < 0 ? MI : "";
+    else s = '<span class="' + cls + '">' + (t.c < 0 ? MI : "+") + "</span>";
+    if(a !== 1 || !vs.length) s += a;
+    vs.forEach(function(v){ s += V(v) + (t.m[v] > 1 ? "<sup>" + t.m[v] + "</sup>" : ""); });
+    return s;
+  }
+  function polyStr(terms, fn, cyc, wide){
+    return terms.map(function(t, i){ return fn(t, i === 0, cyc, wide); }).join("");
+  }
+  function problemText(p){
+    return p.factors.map(function(f){
+      var s = polyStr(f.terms, termText).replace(/ /g, "");
+      return f.mono ? s : "(" + s + ")" + (f.pow > 1 ? SUP[f.pow] : "");
+    }).join("");
+  }
+  function problemHTML(p){
+    return p.factors.map(function(f){
+      var s = polyStr(f.terms, termHTML);
+      return f.mono ? s : "(" + s + ")" + (f.pow > 1 ? "<sup>" + f.pow + "</sup>" : "");
+    }).join("");
+  }
+  function answerText(p){ return polyStr(p.ans, termText, p.order === "cyc"); }
+  /* breakAt を指定すると、その項の前で2行に分ける */
+  function answerHTML(p, breakAt){
+    var cyc = p.order === "cyc";
+    return p.ans.map(function(t, i){
+      return (i === breakAt ? "<br>" : "") + termHTML(t, i === 0, cyc, true);
+    }).join("");
+  }
+
+  // テスト用に外から使えるようにする
+  window.__tennkai = { GEN:GEN, makeProblem:makeProblem, makeSet:makeSet, problemText:problemText, answerText:answerText, ALL_TYPES:ALL_TYPES };
+
+  /* ---------- 効果音 ---------- */
+  var audioCtx = null;
+  function unlockAudio(){
+    if(audioCtx) return;
+    try{
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if(AC) audioCtx = new AC();
+    }catch(e){ audioCtx = null; }
+  }
+  document.addEventListener("pointerdown", unlockAudio, { passive:true });
+  function soundReady(){
+    if(!settings.sound || !audioCtx) return false;
+    if(audioCtx.state === "suspended") audioCtx.resume();
+    return true;
+  }
+  function tone(freq, start, dur, type, vol, freq2){
+    var t = audioCtx.currentTime + start;
+    var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    if(freq2) o.frequency.exponentialRampToValueAtTime(freq2, t + dur*0.6);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t+0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t+dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(t); o.stop(t+dur+0.02);
+  }
+  /* 問題が出るとき：ピュイン（下から上へすべる音） */
+  function sndQuestion(){
+    if(!soundReady()) return;
+    try{ tone(440, 0, 0.25, "square", 0.06, 1320); tone(880, 0, 0.25, "sine", 0.1, 1760); }catch(e){}
+  }
+  /* 答えが出るとき：キラリン（高い音が3つ） */
+  function sndAnswer(){
+    if(!soundReady()) return;
+    try{
+      [1319,1760,2637].forEach(function(f,i){ tone(f, i*0.07, 0.4, "triangle", 0.16); });
+    }catch(e){}
+  }
+  /* カウントダウン：ピッ */
+  function sndTick(){
+    if(!soundReady()) return;
+    try{ tone(660, 0, 0.15, "sine", 0.18); }catch(e){}
+  }
+
+  /* ---------- 画面 ---------- */
+  var $ = function(id){ return document.getElementById(id); };
+  function show(id){
+    ["scr-setup","scr-play","scr-end"].forEach(function(s){ $(s).classList.toggle("active", s === id); });
+    fitAll();
+  }
+
+  function buildLevels(){
+    $("level-opts").innerHTML = LEVELS.map(function(l){
+      return '<button type="button" data-level="' + l.id + '">' + l.name + "</button>";
+    }).join("");
+  }
+  function buildTypes(){
+    var html = "";
+    LEVELS.forEach(function(l){
+      if(settings.levels.indexOf(l.id) < 0) return;
+      html += '<div class="type-group"><div class="g-name">' + l.name + '</div><div class="opts">';
+      l.types.forEach(function(t){
+        var on = settings.types.indexOf(t) >= 0;
+        html += '<button type="button" data-type="' + t + '" class="' + (on ? "on" : "") + '" aria-pressed="' + on + '" aria-label="' + TYPE_LABEL[t].replace(/<sup>2<\/sup>/g, "²").replace(/<[^>]+>/g, "") + '">' + TYPE_LABEL[t] + "</button>";
+      });
+      html += "</div></div>";
+    });
+    if(!html) html = '<div class="type-empty">上でレベルを選ぶと、ここに種類が出ます。</div>';
+    $("type-groups").innerHTML = html;
+  }
+
+  function refreshOptions(){
+    document.querySelectorAll("#level-opts button").forEach(function(b){
+      var on = settings.levels.indexOf(b.getAttribute("data-level")) >= 0;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on);
+    });
+    buildTypes();
+    document.querySelectorAll(".opts[data-key]").forEach(function(box){
+      var k = box.getAttribute("data-key");
+      box.querySelectorAll("button").forEach(function(b){
+        b.classList.toggle("on", String(settings[k]) === b.getAttribute("data-val"));
+      });
+    });
+    document.querySelectorAll(".js-sound").forEach(function(b){
+      b.textContent = settings.sound ? "効果音 オン" : "効果音 オフ";
+      b.classList.toggle("on", settings.sound);
+    });
+    var ok = settings.types.length > 0;
+    $("btn-start").disabled = !ok;
+    var est = $("estimate");
+    if(ok){ est.className = "estimate"; est.textContent = estimateText(); }
+    else { est.className = "estimate warn"; est.textContent = "種類を1つ以上選んでください"; }
+  }
+
+  /* 答えを出す時刻（秒）。答えを2秒以上は見せられるようにする */
+  function revealAt(){ return Math.min(settings.qSec, settings.dSec - 2); }
+
+  /* 1回にかかる時間（例：10問 × 8秒 ＝ 約1分20秒） */
+  function estimateText(){
+    var total = settings.count * settings.dSec;
+    var m = Math.floor(total / 60), s = total % 60;
+    var t = m === 0 ? s + "秒" : m + "分" + (s ? s + "秒" : "");
+    return settings.count + "問 × " + settings.dSec + "秒 ＝ 約" + t + "（答えは " + revealAt() + "秒後に出ます）";
+  }
+
+  $("level-opts").addEventListener("click", function(e){
+    var b = e.target.closest("button"); if(!b) return;
+    var id = b.getAttribute("data-level");
+    var lv = LEVELS.filter(function(l){ return l.id === id; })[0];
+    var i = settings.levels.indexOf(id);
+    if(i >= 0){
+      settings.levels.splice(i, 1);
+      settings.types = settings.types.filter(function(t){ return lv.types.indexOf(t) < 0; });
+    }else{
+      settings.levels.push(id);
+      lv.types.forEach(function(t){ if(settings.types.indexOf(t) < 0) settings.types.push(t); });
+    }
+    saveSettings(); refreshOptions();
+  });
+  $("type-groups").addEventListener("click", function(e){
+    var b = e.target.closest("button"); if(!b) return;
+    var t = b.getAttribute("data-type"), i = settings.types.indexOf(t);
+    if(i >= 0) settings.types.splice(i, 1); else settings.types.push(t);
+    saveSettings(); refreshOptions();
+  });
+  document.querySelectorAll(".opts[data-key]").forEach(function(box){
+    var k = box.getAttribute("data-key");
+    box.addEventListener("click", function(e){
+      var b = e.target.closest("button"); if(!b) return;
+      settings[k] = Number(b.getAttribute("data-val"));
+      saveSettings(); refreshOptions();
+    });
+  });
+  document.querySelectorAll(".js-sound").forEach(function(b){
+    b.addEventListener("click", function(){
+      settings.sound = !settings.sound;
+      saveSettings(); refreshOptions();
+      if(settings.sound){ unlockAudio(); sndAnswer(); }
+    });
+  });
+
+  /* ---------- 全画面 ---------- */
+  var root = document.documentElement;
+  var fsSupported = !!(root.requestFullscreen || root.webkitRequestFullscreen);
+  function isFs(){ return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+  function refreshFs(){
+    document.querySelectorAll(".js-fs").forEach(function(b){
+      b.style.display = fsSupported ? "" : "none";
+      b.textContent = isFs() ? "⛶ 全画面を終了" : "⛶ 全画面";
+    });
+    setTimeout(fitAll, 120);
+  }
+  document.querySelectorAll(".js-fs").forEach(function(b){
+    b.addEventListener("click", function(){
+      try{
+        if(isFs()){
+          (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+        }else{
+          var p = (root.requestFullscreen || root.webkitRequestFullscreen).call(root);
+          if(p && p.catch) p.catch(function(){});
+        }
+      }catch(e){}
+    });
+  });
+  document.addEventListener("fullscreenchange", refreshFs);
+  document.addEventListener("webkitfullscreenchange", refreshFs);
+
+  /* ---------- 文字の大きさを枠に合わせる ---------- */
+  function fit(el, panel){
+    var lab = panel.querySelector(".panel-label");
+    var lb = lab ? lab.offsetTop + lab.offsetHeight : 25;
+    var w = panel.clientWidth - 24, h = panel.clientHeight - 2*lb;
+    if(w <= 0 || h <= 0) return 0;
+    var size = Math.min(h * 0.75, 200);
+    el.style.fontSize = size + "px";
+    var r = Math.max(el.scrollWidth / w, el.scrollHeight / h, 1);
+    size = Math.max(14, size / r);
+    el.style.fontSize = size + "px";
+    return size;
+  }
+  /* 答え：1行で小さくなりすぎるときは、2行に分けて大きく見せる */
+  function fitAnswer(){
+    var el = $("a-expr"), panel = $("panel-a"), p = st.list[st.idx];
+    if(!p || !el.innerHTML) return;
+    el.innerHTML = answerHTML(p);
+    var one = fit(el, panel);
+    if(p.ans.length >= 4){
+      el.innerHTML = answerHTML(p, Math.ceil(p.ans.length / 2));
+      var two = fit(el, panel);
+      if(two < one * 1.2){ el.innerHTML = answerHTML(p); fit(el, panel); }
+    }
+  }
+  function fitAll(){
+    if($("scr-play").classList.contains("active")){
+      fit($("q-expr"), $("panel-q"));
+      fitAnswer();
+    }
+  }
+  window.addEventListener("resize", fitAll);
+
+  /* ---------- 進行 ---------- */
+  var st = { list:[], idx:0, phase:"cd", cd:3, elapsed:0, running:false };
+  var lastTick = 0;
+
+  function setAnswer(visible){
+    var el = $("a-expr"), p = st.list[st.idx];
+    if(visible){
+      el.innerHTML = answerHTML(p);
+      el.setAttribute("aria-label", answerText(p));
+      fitAnswer();
+      el.classList.add("show");
+    }else{
+      el.classList.remove("show");
+      el.innerHTML = "";
+      el.removeAttribute("aria-label");
+    }
+  }
+  function countdown(){
+    st.idx = 0; st.phase = "cd"; st.cd = 3; st.elapsed = 0; st.running = true;
+    $("progress").textContent = "0 / " + st.list.length;
+    showCount();
+  }
+  function showCount(){
+    var q = $("q-expr");
+    q.classList.add("cd");
+    q.textContent = st.cd;
+    q.removeAttribute("aria-label");
+    setAnswer(false);
+    fit(q, $("panel-q"));
+    sndTick();
+  }
+  function goTo(i){
+    st.idx = i; st.phase = "q"; st.elapsed = 0;
+    var p = st.list[i], q = $("q-expr");
+    $("progress").textContent = (i+1) + " / " + st.list.length;
+    q.classList.remove("cd");
+    q.innerHTML = problemHTML(p);
+    q.setAttribute("aria-label", p.text);
+    setAnswer(false);
+    fit(q, $("panel-q"));
+    sndQuestion();
+  }
+  function reveal(){
+    st.phase = "a";
+    setAnswer(true);
+    sndAnswer();
+  }
+  function next(){
+    if(st.idx < st.list.length-1) goTo(st.idx+1);
+    else finish();
+  }
+  function finish(){
+    st.running = false;
+    $("end-msg").textContent = st.list.length + "問 おつかれさま";
+    show("scr-end");
+  }
+  function startGame(){
+    if(!settings.types.length) return;
+    st.list = makeSet(settings.types, settings.count);
+    var names = LEVELS.filter(function(l){
+      return l.types.some(function(t){ return settings.types.indexOf(t) >= 0; });
+    }).map(function(l){ return l.name; });
+    $("play-mode").textContent = names.join("・") + "・" + settings.count + "問";
+    show("scr-play");
+    countdown();
+    lastTick = performance.now();
+  }
+
+  setInterval(function(){
+    var now = performance.now(), dt = now - lastTick;
+    lastTick = now;
+    if(!st.running) return;
+    st.elapsed += Math.min(dt, 500);
+    if(st.phase === "cd"){
+      if(st.elapsed >= 1000){
+        st.elapsed = 0;
+        st.cd--;
+        if(st.cd > 0) showCount(); else goTo(0);
+      }
+    }
+    else if(st.phase === "q"){ if(st.elapsed >= revealAt()*1000) reveal(); }
+    else if(st.elapsed >= settings.dSec*1000) next();
+  }, 50);
+
+  $("btn-start").addEventListener("click", startGame);
+  $("btn-again").addEventListener("click", startGame);
+  $("btn-restart").addEventListener("click", countdown);
+  function home(){ st.running = false; refreshOptions(); show("scr-setup"); }
+  $("btn-home").addEventListener("click", home);
+  $("btn-end-home").addEventListener("click", home);
+
+  buildLevels();
+  refreshOptions();
+  refreshFs();
+})();
+</script>
+</body>
+</html>
